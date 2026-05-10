@@ -1,0 +1,20 @@
+# Environment
+.env
+
+# Local dev overrides
+docker-compose.override.yml
+
+# Maven
+backend/target/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
