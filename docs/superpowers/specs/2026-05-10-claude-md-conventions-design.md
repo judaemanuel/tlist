@@ -128,7 +128,7 @@ shouldReturn400_whenTitleIsBlank()
 ```
 
 **Coverage expectations:**
-- Services: 80% of business logic covered
+- Services: 80% line coverage, prioritizing error branches and edge cases
 - Controllers: all happy paths + main error cases (400, 404)
 - Repositories: only custom `@Query` methods need tests
 
