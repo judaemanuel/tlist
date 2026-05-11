@@ -51,6 +51,7 @@ tlist/
 
 - Packages: `com.tlist.<layer>` — layers: `controller`, `service`, `repository`, `domain`, `dto`, `exception`, `config`
 - Classes: PascalCase with role suffix — `TaskController`, `TaskService`, `TaskRepository`, `TaskEntity`, `TaskRequestDto`, `TaskResponseDto`
+  - JPA entities use the `Entity` suffix (e.g., `TaskEntity`) to avoid IDE ambiguity when DTOs and entities share the same domain name
 - Methods: camelCase, semantic — `findById`, `createTask`, `markAsDone`; Spring Data repos follow naming convention (`findByDoneTrue`, `findAllByOrderByCreatedAtDesc`)
 - Constants: `SCREAMING_SNAKE_CASE`
 - Custom exceptions: suffix `Exception` — `TaskNotFoundException`, `DuplicateTaskException`
@@ -58,7 +59,7 @@ tlist/
 ### Database (SQL / Flyway)
 
 - Tables and columns: `snake_case`, plural table names — `tasks`, `created_at`, `updated_at`
-- Migration files: `V{n}__{description_snake}.sql` — e.g., `V2__add_priority_to_tasks.sql`
+- Migration files: `V{n}__{description_snake}.sql`, no leading zeros — e.g., `V2__add_priority_to_tasks.sql`, `V10__add_users_table.sql`
 - PKs: always `id BIGSERIAL PRIMARY KEY`
 - FKs: `{singular_table}_id` — e.g., `user_id`, `category_id`
 - Never alter existing migrations — always add a new version
@@ -69,12 +70,12 @@ tlist/
 - Custom hooks: `use` prefix — `useTasks.js`, `useTaskForm.js`
 - Services/utilities: camelCase — `taskService.js`, `formatDate.js`
 - Directory structure: `components/`, `hooks/`, `services/`, `pages/`
-- Tests: `__tests__/` adjacent to the file, or `.test.{js,jsx}` suffix
+- Tests: prefer `.test.{js,jsx}` suffix co-located with the source file; `__tests__/` directory acceptable for shared test utilities
 
 ### REST API
 
 - Resources: plural nouns — `/api/v1/tasks`
-- Path params: camelCase — `/tasks/{taskId}`
+- Path params: camelCase in path variable names — `/tasks/{taskId}` (deliberate team choice over kebab-case)
 - Query params: camelCase — `?orderBy=createdAt&done=false`
 - Standard error response shape:
 
@@ -90,7 +91,6 @@ tlist/
 
 ## Development Conventions
 
-- REST: plural nouns for resources (`/tasks`, `/users`)
 - DTOs for all API request/response bodies (never expose entities directly)
 - Database migrations managed with Flyway (files in `backend/src/main/resources/db/migration`)
 - Frontend communicates with backend only via REST API
