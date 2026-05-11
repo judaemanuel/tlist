@@ -89,6 +89,139 @@ tlist/
 }
 ```
 
+## Commit Conventions
+
+Follows [Conventional Commits](https://www.conventionalcommits.org/) spec.
+
+### Format
+
+```
+<type>(<scope>): <description>
+
+[optional body]
+[optional footer: BREAKING CHANGE or refs]
+```
+
+### Types
+
+| Type | When to use |
+|---|---|
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `refactor` | Code change with no behavior change |
+| `test` | Adding or adjusting tests |
+| `chore` | Build, deps, config, CI |
+| `docs` | Documentation only |
+| `style` | Formatting, no logic |
+| `perf` | Performance improvement |
+
+### Project Scopes
+
+- `backend` — Spring Boot changes
+- `frontend` — React changes
+- `db` — Flyway migrations
+- `infra` — Docker, docker-compose, CI
+- `deps` — dependency updates
+
+### Rules
+
+- Description in English, imperative mood, no period — `add task creation endpoint`
+- Max 72 characters on first line
+- Body used when the "why" is not obvious from the title
+- `BREAKING CHANGE:` in footer for API-incompatible changes
+
+### Examples
+
+```
+feat(backend): add task creation endpoint
+fix(frontend): correct done toggle state update
+chore(db): add index on tasks.done column
+refactor(backend): extract TaskMapper from TaskService
+test(backend): add integration tests for TaskController
+```
+
+## Quality Standards
+
+### Backend Tests (JUnit 5 + Mockito)
+
+Three layers with distinct responsibilities:
+
+| Layer | Annotation | What it tests | Mocked deps |
+|---|---|---|---|
+| Unit | `@ExtendWith(MockitoExtension.class)` | Service/domain logic in isolation | Repository, external deps |
+| Slice | `@WebMvcTest` | Controller — serialization, validation, HTTP status | Service |
+| Integration | `@SpringBootTest` + `@AutoConfigureMockMvc` | Full end-to-end flow | None — real DB (Testcontainers) |
+
+**Test method naming:**
+
+```java
+// should<Result>_when<Condition>
+shouldReturnTask_whenIdExists()
+shouldThrowNotFoundException_whenIdNotFound()
+shouldReturn400_whenTitleIsBlank()
+```
+
+**Coverage expectations:**
+
+- Services: 80% line coverage, prioritizing error branches and edge cases
+- Controllers: all happy paths + main error cases (400, 404)
+- Repositories: only custom `@Query` methods need tests
+
+### Frontend Tests (Vitest + React Testing Library)
+
+Required dev dependencies:
+
+```json
+{
+  "vitest": "^1.x",
+  "@testing-library/react": "^14.x",
+  "@testing-library/user-event": "^14.x",
+  "jsdom": "^24.x",
+  "msw": "^2.x"
+}
+```
+
+| Layer | What it tests |
+|---|---|
+| Component | Rendering, user interactions, visual states |
+| Hook | State logic and side effects in isolation |
+| Service | API request/response mapping |
+
+**Rules:**
+
+- Test behavior, not implementation — no testing of internal state or private methods
+- API mocks via `msw` (Mock Service Worker) for components that call the backend
+- Test files co-located with source using `.test.{js,jsx}` suffix; `__tests__/` for shared test utilities
+
+## Definition of Done
+
+Checklist applied to every task before considering it complete. Gate: before committing to `main`.
+
+### Implementation
+
+- [ ] Code follows naming conventions defined in this file
+- [ ] No `TODO`, `FIXME`, or commented-out code left behind
+- [ ] No hardcoded sensitive data (credentials, tokens, production URLs)
+- [ ] DTOs used in all endpoints — entities never exposed directly
+
+### Tests
+
+- [ ] Happy path covered by a test
+- [ ] Relevant error scenarios covered (404, 400, validations)
+- [ ] All existing tests passing (`mvn test` / `npm test`)
+
+### Quality
+
+- [ ] Clean build with no unnecessary warnings
+- [ ] Flyway migration created for any schema change (never alter existing migrations)
+- [ ] New endpoint documented with request/response example in commit body (until Swagger is added)
+
+### Git
+
+- [ ] Commit follows Conventional Commits
+- [ ] Correct scope used (`backend`, `frontend`, `db`, `infra`)
+- [ ] One commit per logical unit of work — no `WIP` commits on main
+
 ## Development Conventions
 
 - DTOs for all API request/response bodies (never expose entities directly)
