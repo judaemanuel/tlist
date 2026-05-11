@@ -45,6 +45,49 @@ tlist/
 - `backend` — Spring Boot app (depends on `db`)
 - `frontend` — React app (depends on `backend`)
 
+## Naming Conventions
+
+### Backend (Java)
+
+- Packages: `com.tlist.<layer>` — layers: `controller`, `service`, `repository`, `domain`, `dto`, `exception`, `config`
+- Classes: PascalCase with role suffix — `TaskController`, `TaskService`, `TaskRepository`, `TaskEntity`, `TaskRequestDto`, `TaskResponseDto`
+- Methods: camelCase, semantic — `findById`, `createTask`, `markAsDone`; Spring Data repos follow naming convention (`findByDoneTrue`, `findAllByOrderByCreatedAtDesc`)
+- Constants: `SCREAMING_SNAKE_CASE`
+- Custom exceptions: suffix `Exception` — `TaskNotFoundException`, `DuplicateTaskException`
+
+### Database (SQL / Flyway)
+
+- Tables and columns: `snake_case`, plural table names — `tasks`, `created_at`, `updated_at`
+- Migration files: `V{n}__{description_snake}.sql` — e.g., `V2__add_priority_to_tasks.sql`
+- PKs: always `id BIGSERIAL PRIMARY KEY`
+- FKs: `{singular_table}_id` — e.g., `user_id`, `category_id`
+- Never alter existing migrations — always add a new version
+
+### Frontend (React)
+
+- Components: PascalCase, one per file — `TaskList.jsx`, `TaskItem.jsx`, `TaskForm.jsx`
+- Custom hooks: `use` prefix — `useTasks.js`, `useTaskForm.js`
+- Services/utilities: camelCase — `taskService.js`, `formatDate.js`
+- Directory structure: `components/`, `hooks/`, `services/`, `pages/`
+- Tests: `__tests__/` adjacent to the file, or `.test.{js,jsx}` suffix
+
+### REST API
+
+- Resources: plural nouns — `/api/v1/tasks`
+- Path params: camelCase — `/tasks/{taskId}`
+- Query params: camelCase — `?orderBy=createdAt&done=false`
+- Standard error response shape:
+
+```json
+{
+  "timestamp": "2026-05-10T10:00:00Z",
+  "status": 404,
+  "error": "Not Found",
+  "message": "Task not found with id: 42",
+  "path": "/api/v1/tasks/42"
+}
+```
+
 ## Development Conventions
 
 - REST: plural nouns for resources (`/tasks`, `/users`)
